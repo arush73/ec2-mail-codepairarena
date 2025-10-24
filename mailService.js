@@ -1,9 +1,5 @@
 import Mailgen from "mailgen"
 import nodemailer from "nodemailer"
-import logger from "../logger/winston.logger.js"
-import { Resend } from "resend"
-
-const resend = new Resend(process.env.RESEND_API_KEY)
 
 const sendMail = async (options) => {
   const mailGenerator = new Mailgen({
@@ -45,13 +41,7 @@ const sendMail = async (options) => {
 
   try {
 
-    await resend.emails.send({
-      from: "Code Pair Arena <onboarding@resend.dev>",
-      to: options.email,
-      subject: options.subject,
-      html: emailHTML,
-      text: emailTextual,
-    })
+   await transporter.sendMail(mail)
   } catch (error) {
     // logger.error(
     //   "Email service failed silently. Make sure you have provided your MAILTRAP credentials in the .env file"

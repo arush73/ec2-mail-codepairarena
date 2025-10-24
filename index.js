@@ -1,11 +1,15 @@
 import dotenv from "dotenv"
+dotenv.config()
 import express from "express"
-import { emailVerificationMailgenContent, sendMail } from "./mailService"
+import { emailVerificationMailgenContent, sendMail } from "./mailService.js"
 import cors from "cors"
+import jwt from "jsonwebtoken"
+
 const app = express()
 
 const port = process.env.PORT
 
+app.use(express.json())
 app.use(
   cors({
     origin:
@@ -20,17 +24,27 @@ app.get("/", (req, res) => {
   res.send("The mailing server is running fine!!")
 })
 
-app.post("/verify-email/:unHashedToken", async (req, res) => {
+app.post("/verify-email/:unHashedToken/:token", async (req, res) => {
+  const token = req.params.token
+
+  console.log("This is the token: ", token)
+
+  const isTokenValid = jwt.verify(token, process.env.JWT_SECRET)
+
+  if (!isTokenValid) res.send("mtt krr laala")
+
   const { email } = req.body
   const unHashedToken = req.params.unHashedToken
+
+  console.log("This is the unhsahedToken: ", unHashedToken)
 
   try {
     await sendMail({
       email,
       subject: "please verify your email",
       mailgenContent: emailVerificationMailgenContent(
-        user.username,
-        `https://${process.env.BACKEND_ORIGIN}/api/v1/auth/verify-email/${unHashedToken}`
+        email.split("@")[0],
+        `${process.env.BACKEND_ORIGIN}/api/v1/auth/verify-email/${unHashedToken}`
       ),
     })
   } catch (error) {
